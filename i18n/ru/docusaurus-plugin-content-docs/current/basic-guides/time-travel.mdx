@@ -6,11 +6,10 @@ import Admonition from "@theme/Admonition";
 
 ## Обзор
 
-Time Travel — это новый инструмент Testplane UI, который позволяет наблюдать за ходом выполнения тестов в реальном времени, а также записывать и воспроизводить ход прохождения теста.
+Time Travel позволяет наблюдать за выполнением теста в реальном времени и разбирать записанную попытку после прогона.
 
--   Time Travel записывает снимки DOM-дерева, то есть не скриншоты или видео, а настоящую DOM-разметку
--   Вес одного снапшота в среднем составляет около 200КБ благодаря сжатию и инкрементальному алгоритму записи
--   Весь функционал доступен как в рамках GUI, так и в статическом отчете, полученном из любого CI
+-   В GUI или статическом отчёте из CI можно воспроизвести изменения DOM и посмотреть состояние страницы на каждом шаге теста.
+-   Вместе с DOM можно записывать сетевые запросы, ответы и их body.
 
 ## Начало работы
 
@@ -60,9 +59,75 @@ export = {
 
 ![](/img/docs/guides/time-travel-ui-settings.png)
 
+## Отладка сетевых запросов
+
 <Admonition type="info">
-    Мы активно развиваем Time Travel и в ближайшем будущем появится больше функциональности,
-    например, отладка сетевых запросов и полноэкранный режим.
+    Сейчас записанные сетевые запросы можно посмотреть только через CLI. В Testplane UI эта
+    возможность появится позже.
 </Admonition>
 
+Для записи нужны Chromium, Testplane 9.6.0+ и плагин `html-reporter` версии 12.0.0 или новее. Добавьте `network: true` к выбранному режиму Time Travel:
+
+```typescript
+export = {
+    timeTravel: { mode: "last-failed-run", network: true },
+};
+```
+
+### Конфиденциальные данные
+
+-   В отчёте и активной сессии CLI у чувствительных заголовков, например `Authorization`, `Cookie` и `X-API-Key`, видны только первые пять символов. Настроить маскирование в отчёте можно через [`secretConfigFilter`](../html-reporter/html-reporter-setup.mdx#secretconfigfilter).
+-   URL, включая параметры запроса, и body запросов и ответов сохраняются без изменений.
+
+### Просмотр сетевых запросов через Testplane CLI
+
+Для этих команд нужен [Testplane CLI][testplane-cli] версии 0.3.0 или новее. Используйте ID запроса из вывода `network-list` (в примере — `1`).
+
+```shell
+# Показать ответы HTTP 4xx/5xx и сетевые ошибки
+npx @testplane/cli network-list --snapshot-file ./snapshot.zip --errors
+# Посмотреть заголовки запроса и ответа, статус и время выполнения
+npx @testplane/cli network-inspect 1 --snapshot-file ./snapshot.zip
+# Прочитать body ответа
+npx @testplane/cli network-body 1 --snapshot-file ./snapshot.zip
+```
+
+<details>
+<summary>Пример вывода `network-inspect 1`</summary>
+
+```text
+POST https://example.com/api/orders
+Resource type: fetch
+Duration: 42.50 ms
+
+Request headers:
+content-type: application/json
+Body: captured. Run `network-body 1 --request` with the same source options to read it.
+
+Response: 422 Unprocessable Content
+content-type: application/json
+Body: captured. Run `network-body 1` with the same source options to read it.
+```
+
+</details>
+
+Добавьте к `network-body` флаг `--request` для чтения body запроса или `--output <путь>` для сохранения двоичных данных в файл.
+
+<Admonition type="info">
+    В активной сессии Chromium параметры отчёта не нужны. Выполните в CLI `network-list --errors` и
+    передайте ID запроса в `network-inspect` или `network-body`.
+</Admonition>
+
+## Сколько места занимает запись?
+
+HTML Reporter сохраняет один сжатый ZIP-архив на каждую попытку, попавшую в отчёт, в каталоге `html-report/snapshots/`. В таблице приведены размеры архивов из реальных прогонов:
+
+| Что записывали                                    | Запросы        | Уникальные body | Размер ZIP             |
+| ------------------------------------------------- | -------------- | --------------- | ---------------------- |
+| Три небольших теста с текстовыми данными или JSON | 3–5 на попытку | 1–3 на попытку  | 3,3–7,0 КиБ на попытку |
+| Страница со скриптами, изображениями и шрифтами   | 83             | 70              | 1,68 МиБ               |
+
+В большем архиве сжатые body заняли 1,55 МиБ, а события DOM — 84 КиБ. Внутри одного ZIP одинаковые body сохраняются один раз.
+
 [config-reference]: ../../reference/config/browsers#time_travel
+[testplane-cli]: ../ai/toolkit/testplane-cli.mdx

@@ -1027,66 +1027,34 @@ Allows running a headless browser in the cloud service. Default: `null`.
 
 ## Time Travel {/* #time_travel */}
 
-These settings allow you to configure test run snapshot recording for subsequent playback in the player.
-To learn more about Time Travel capabilities, see the [Time Travel guide][time-travel].
+`timeTravel` controls which test attempts are recorded. It defaults to `"off"`. Pass a mode string to record the DOM, or an object with `mode` and `network` to include network requests in the same recording.
 
-<table>
-    <thead>
-        <tr>
-            <td>**Parameter**</td>
-            <td>**Type**</td>
-            <td>**Default**</td>
-            <td>**Description**</td>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>`timeTravel`</td>
-            <td>`string | TimeTravelSettings`</td>
-            <td>`"off"`</td>
-            <td>Time Travel settings.</td>
-        </tr>
-    </tbody>
-</table>
+| `mode`              | Attempts saved in the report                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `"off"`             | None.                                                                                                    |
+| `"on"`              | Every attempt, including the first.                                                                      |
+| `"retries-only"`    | Every retry, starting with the second attempt.                                                           |
+| `"last-failed-run"` | Testplane records every attempt. The reporter keeps only the final attempt if the test ultimately fails. |
 
-### timeTravel {/* #time_travel */}
+Network recording is off by default. Set `network: true` to use the default body limit, or pass an object with these fields:
 
-Time Travel settings. Default: `"off"`.
+| Field                      | Type      | Default             | Meaning                                                                                                                                                               |
+| -------------------------- | --------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network.enabled`          | `boolean` | `false`             | Required in the object form. Enables network capture for the selected mode.                                                                                           |
+| `network.maxBodySizeBytes` | `number`  | `10485760` (10 MiB) | Positive integer in bytes, applied separately to each request body and each response body. Larger bodies are omitted. Request and response metadata remain available. |
 
-For quick setup, you can pass a string — one of the recording modes (`TimeTravelMode`). The full configuration looks like this:
+For example, to keep only the final failed attempt and limit each body to 1 MiB:
 
 ```typescript
-enum TimeTravelMode {
-    // Snapshot recording is enabled for all runs
-    On = "on",
-    // Snapshot recording is disabled
-    Off = "off",
-    // Snapshot recording is enabled for all retries (first run is not considered a retry)
-    RetriesOnly = "retries-only",
-    // Snapshot recording is enabled for all runs, but only snapshots for the last failed run are saved
-    // For example:
-    // - if the test was run once and failed, the snapshot will be recorded.
-    // - if the test was run 5 times and failed all 5 times, the snapshot for the 5th retry will be recorded.
-    // - if the test was run 2 times and passed both times, no snapshots will be recorded.
-    LastFailedRun = "last-failed-run",
-}
-
-interface TimeTravelConfig {
-    mode: TimeTravelMode;
-}
-```
-
-Example of a valid configuration:
-
-```typescript
-import { TimeTravelMode } from "@testplane/testplane";
-
 export = {
     timeTravel: {
-        mode: TimeTravelMode.RetriesOnly,
+        mode: "last-failed-run",
+        network: { enabled: true, maxBodySizeBytes: 1024 * 1024 },
     },
 };
 ```
+
+Network capture requires Testplane 9.6.0+ and a Chromium browser with an accessible Chrome DevTools Protocol (CDP) connection. To save the requests in a report, enable `html-reporter` 12.0.0+. Browsers without CDP, including Firefox, can still produce DOM recordings. See the [Time Travel guide][time-travel] for examples and archive sizes.
 
 ## Selectivity {/* #selectivity */}
 
