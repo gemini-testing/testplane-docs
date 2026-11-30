@@ -316,232 +316,244 @@
     "footer.contact-us": {
         "message": "Связаться с нами"
     },
-    "landing.installation-prompt.heading": {
-        "message": "Попробуйте {testplane} уже сейчас"
+    "landing.meta.title": {
+        "message": "Сквозное тестирование в реальных браузерах"
     },
-    "landing.installation-prompt.description": {
-        "message": "Загляните в {docsLink} и запустите ваш первый тест на Testplane."
+    "landing.hero.intro": {
+        "message": "Testplane — фреймворк с открытым исходным кодом для сквозного, компонентного и визуального тестирования в реальных браузерах."
     },
-    "landing.installation-prompt.description.docs-link": {
-        "message": "документацию"
+    "landing.install.title": {
+        "message": "Попробуйте Testplane"
     },
-    "landing.landing-head.heading": {
-        "message": "{testplane} универсальное решение для e2e тестирования веба"
+    "landing.install.guide": {
+        "message": "Перейти к инструкции"
     },
-    "landing.landing-head.heading.highlight": {
-        "message": "ultimate"
+    "landing.studio.head": {
+        "message": "Релизы"
     },
-    "landing.landing-head.description": {
-        "message": "Testplane — проверенный годами фреймворк для работы с тестами в {anyScale}, {anyBrowser} и на {anyPlatform}."
+    "landing.studio.headEnd": {
+        "message": "без сомнений."
     },
-    "landing.landing-head.description.anyScale": {
-        "message": "любых объемах"
+    "landing.studio.intro": {
+        "message": "Testplane — open-source решение для тестирования веб-приложений в реальных браузерах с поддержкой визуальных проверок, Time Travel и селективности."
     },
-    "landing.landing-head.description.anyBrowser": {
-        "message": "любых браузерах"
+    "landing.studio.recordings": {
+        "message": "Записи работы HTML Reporter"
     },
-    "landing.landing-head.description.anyPlatform": {
-        "message": "любых платформах"
+    "landing.studio.suites": {
+        "message": "Запуски"
     },
-    "landing.landing-head.badge.leftTitle": {
-        "message": "Testplane в open source!"
+    "landing.studio.visual": {
+        "message": "Скриншоты"
     },
-    "landing.landing-head.badge.rightTitle": {
-        "message": "Поставьте звёздочку"
+    "landing.studio.replay": {
+        "message": "Time Travel"
     },
-    "landing.animated-demo.heading.familiar-api": {
-        "message": "Знакомое и удобное API, которое работает везде"
+    "landing.studio.replayCaption": {
+        "message": "С помощью Time Travel можно перемещаться по ходу выполнения теста и изучать DOM."
     },
-    "landing.animated-demo.heading.instant-feedback": {
-        "message": "Мгновенная обратная связь по мере написания теста"
+    "landing.studio.pause": {
+        "message": "Приостановить запись"
     },
-    "landing.animated-demo.heading.html-report": {
-        "message": "Просмотр результатов прогона в HTML отчете"
+    "landing.studio.play": {
+        "message": "Воспроизвести запись"
     },
-    "landing.animated-demo.heading.gui": {
-        "message": "Простой и мощный режим GUI"
+    "landing.lab.title": {
+        "message": "Как устроен запуск"
     },
-    "landing.animated-demo.heading.visual-testing": {
-        "message": "Широкие возможности по визуальным проверкам"
+    "landing.lab.parallel": {
+        "message": "Параллельность"
     },
-    "landing.animated-demo.stats.tests": {
-        "message": "Запусков тестов"
+    "landing.lab.parallelBody": {
+        "message": "Каждый воркер может вести несколько браузерных сессий одновременно. Настройте лимит сессий для каждого браузера и распределите большой набор тестов между задачами CI."
     },
-    "landing.animated-demo.stats.stars": {
-        "message": "Звёзд на GitHub"
+    "landing.lab.one": {
+        "message": "1 воркер"
     },
-    "landing.animated-demo.stats.projects": {
-        "message": "Проектов на Testplane"
+    "landing.lab.three": {
+        "message": "3 воркера"
     },
-    "landing.core-features.heading": {
-        "message": "Почти {highlight} возможности"
+    "landing.lab.workersLabel": {
+        "message": "Количество воркеров"
     },
-    "landing.core-features.heading.highlight": {
-        "message": "безграничные"
+    "landing.lab.compare": {
+        "message": "Сравнить эталонный и текущий скриншоты"
     },
-    "landing.additional-features.heading": {
-        "message": "Фреймворк, где {highlight}"
-    },
-    "landing.additional-features.heading.highlight": {
-        "message": "всё включено"
-    },
-    "landing.core-features.browsers.heading": {
-        "message": "Запускайте тесты в любом {underline}"
-    },
-    "landing.core-features.browsers.heading.underline": {
-        "message": "браузере"
-    },
-    "landing.core-features.scale.heading": {
-        "message": "Тестируйте в любых {underline}"
-    },
-    "landing.core-features.browsers.scale.underline": {
-        "message": "масштабах"
-    },
-    "landing.core-features.extend.heading": {
-        "message": "Кастомизируйте и {underline} функционал"
-    },
-    "landing.core-features.browsers.extend.underline": {
-        "message": "расширяйте"
-    },
-    "landing.additional-features.visual.heading": {
+    "landing.lab.diff": {
         "message": "Визуальные проверки"
     },
-    "landing.additional-features.tooling.heading": {
-        "message": "Продвинутый тулинг"
+    "landing.lab.time": {
+        "message": "Удобная отладка"
     },
-    "landing.additional-features.repl.heading": {
-        "message": "Работа с тестами в live"
+    "landing.lab.timeBody": {
+        "message": "Time Travel сохраняет снимки DOM, чтобы вы могли изучить состояние страницы на каждом шаге."
     },
-    "landing.additional-features.flaky.heading": {
-        "message": "Подавление флапов"
+    "landing.lab.play": {
+        "message": "Воспроизвести три снимка"
     },
-    "landing.additional-features.community.heading": {
-        "message": "Растущее сообщество"
+    "landing.atlas.suitesCaption": {
+        "message": "UI предоставляет возможности по фильтрации и отладке тестов."
     },
-    "landing.additional-features.scale.heading": {
-        "message": "Масштабируемость"
+    "landing.atlas.visualCaption": {
+        "message": "Визуальные проверки позволяют посмотреть на страницу так же, как это делает пользователь."
     },
-    "landing.core-features.browsers.descr": {
-        "message": "Выполняйте тесты в окружении ваших пользователей — не только в последних билдах Chrome."
+    "landing.atlas.diffBody": {
+        "message": "Сравнивайте скриншот элемента или всей видимой области с эталоном с помощью {command}. Исключайте динамические области, изучайте изменённые пиксели и принимайте новые эталоны в Testplane UI."
     },
-    "landing.core-features.scale.descr": {
-        "message": "Сколько бы тестов у вас ни было — Testplane отлично с ними справится."
+    "landing.network.local": {
+        "message": "Локально"
     },
-    "landing.core-features.extend.descr": {
-        "message": "Благодаря многим точкам расширения Testplane можно адаптировать даже к самым специфичным требованиям."
+    "landing.network.grid": {
+        "message": "Удалённый грид"
     },
-    "landing.core-features.browsers.modern": {
-        "message": "Все современные браузеры"
+    "landing.network.device": {
+        "message": "Устройства"
     },
-    "landing.core-features.browsers.devices": {
-        "message": "Android/iOS устройства"
+    "landing.network.control": {
+        "message": "Среда запуска"
     },
-    "landing.core-features.browsers.appium": {
-        "message": "Смарт ТВ и IoT устройства через Appium"
+    "landing.network.title": {
+        "message": "Один код тестов, любые браузеры"
     },
-    "landing.core-features.browsers.protocols": {
-        "message": "Все современные протоколы"
+    "landing.network.copy": {
+        "message": "Запускайте тесты в любых браузерах, а также Android эмуляторах или iOS устройствах. Любой тест можно запустить как локально, так и в контейнере или удаленном гриде."
     },
-    "landing.core-features.browsers.version": {
-        "message": "Независимость от версий браузеров"
+    "landing.network.guide": {
+        "message": "Узнать больше"
     },
-    "landing.core-features.browsers.ancient": {
-        "message": "Древние браузеры, как Internet Explorer"
+    "landing.spec.open": {
+        "message": "Открыть каталог"
     },
-    "landing.core-features.scale.grid": {
-        "message": "Удаленный грид (BrowserStack и др.)"
+    "landing.spec.select": {
+        "message": "Выбрать Сатурн"
     },
-    "landing.core-features.scale.local": {
-        "message": "Быстрый локальный запуск"
+    "landing.spec.check": {
+        "message": "Проверить вид"
     },
-    "landing.core-features.scale.sharding": {
-        "message": "Шардирование"
+    "landing.spec.control": {
+        "message": "Шаг теста"
     },
-    "landing.core-features.scale.parallel": {
-        "message": "Параллельное выполнение"
+    "landing.spec.title": {
+        "message": "Простой и привычный синтаксис"
     },
-    "landing.core-features.scale.isolation": {
-        "message": "Изоляция тестов"
+    "landing.spec.intro": {
+        "message": "Доступно большое разнообразие команд для взаимодействия с браузером, при желании доступно расширение."
     },
-    "landing.core-features.extend.plugin-system": {
-        "message": "Система плагинов"
+    "landing.spec.guide": {
+        "message": "Подробнее"
     },
-    "landing.core-features.extend.plugin-opensource": {
-        "message": "Десятки плагинов в open source"
+    "landing.spec.jupiter": {
+        "message": "Карточка Юпитера в Orbital Atlas"
     },
-    "landing.core-features.extend.reporters": {
-        "message": "Кастомные отчеты"
+    "landing.spec.saturn": {
+        "message": "Карточка Сатурна в Orbital Atlas"
     },
-    "landing.core-features.extend.execution": {
-        "message": "Кастомная логика выполнения"
+    "landing.agent.browse": {
+        "message": "Работа с приложением"
     },
-    "landing.core-features.extend.commands": {
-        "message": "Кастомные команды"
+    "landing.agent.triage": {
+        "message": "Разбор запуска"
     },
-    "landing.additional-features.visual.assertions": {
-        "message": "Скриншотные проверки"
+    "landing.agent.title": {
+        "message": "CLI для AI-агентов"
     },
-    "landing.additional-features.visual.ui": {
-        "message": "UI для работы со скриншотами"
+    "landing.agent.control": {
+        "message": "Сценарий CLI"
     },
-    "landing.additional-features.visual.diff-modes": {
-        "message": "7+ режимов просмотра диффов"
+    "landing.agent.copy": {
+        "message": "Позволяет AI-агентам получить доступ к браузеру, с компактными снимками DOM. Агент может проверить селектор, получить эквивалентный код Testplane и изучить причину падения теста в HTML-отчёте из CI."
     },
-    "landing.additional-features.visual.any-area": {
-        "message": "Отдельные элементы или вся страница"
+    "landing.agent.guide": {
+        "message": "Детали"
     },
-    "landing.additional-features.tooling.html-reporter": {
-        "message": "Html-reporter с множеством фич"
+    "landing.diff.mode": {
+        "message": "Режим сравнения"
     },
-    "landing.additional-features.tooling.gui": {
-        "message": "Удобный GUI режим"
+    "landing.diff.swipe": {
+        "message": "Разделитель"
     },
-    "landing.additional-features.tooling.profiler": {
-        "message": "Профайлер тестов и плагинов"
+    "landing.diff.pixels": {
+        "message": "Пиксельная разница"
     },
-    "landing.additional-features.repl.feedback": {
-        "message": "Мгновенный фидбек"
+    "landing.diff.alt": {
+        "message": "Изменившиеся пиксели в поле орбитального периода"
     },
-    "landing.additional-features.repl.step": {
-        "message": "Отладка каждого шага теста"
+    "landing.diff.actual": {
+        "message": "Текущая карточка Сатурна"
     },
-    "landing.additional-features.repl.any-env": {
-        "message": "Работает и локально, и с удаленным гридом"
+    "landing.guide.parallel": {
+        "message": "Как работает параллельность"
     },
-    "landing.additional-features.flaky.auto-wait": {
-        "message": "Авто-ожидание"
+    "landing.guide.visual": {
+        "message": "Узнать больше"
     },
-    "landing.additional-features.flaky.isolation": {
-        "message": "Изоляция на уровне браузерных контекстов"
+    "landing.guide.replay": {
+        "message": "Подробнее о Time Travel"
     },
-    "landing.additional-features.flaky.retries": {
-        "message": "Умные ретраи"
+    "landing.selectivity.title": {
+        "message": "Перезапуск затронутых тестов"
     },
-    "landing.additional-features.flaky.animations": {
-        "message": "Автоматическое отключение анимаций"
+    "landing.selectivity.copy": {
+        "message": "Селективность учитывает модули Node.js, которые загрузил тест, и исходные файлы, код которых он выполнил в браузере."
     },
-    "landing.additional-features.community.free": {
-        "message": "Открытый и бесплатный для всех"
+    "landing.selectivity.guide": {
+        "message": "Детали"
     },
-    "landing.additional-features.community.issues": {
-        "message": "Сотни разобранных обращений на GitHub"
+    "landing.selectivity.home": {
+        "message": "Открыть главную"
     },
-    "landing.additional-features.community.docs": {
-        "message": "Подробные документация и гайды"
+    "landing.selectivity.about": {
+        "message": "Перейти с главной на страницу About"
     },
-    "landing.additional-features.community.maintainers": {
-        "message": "Активная команда мэйнтейнеров"
+    "landing.selectivity.contact": {
+        "message": "Открыть контакты"
     },
-    "landing.additional-features.scale.battle-tested": {
-        "message": "Проверенный на десятках тысяч тестов"
+    "landing.selectivity.count": {
+        "message": "Выбрано тестов: {count} из {total}"
     },
-    "landing.additional-features.scale.ci-or-local": {
-        "message": "Работает одинаково хорошо локально и в CI"
+    "landing.selectivity.files": {
+        "message": "Изменённые файлы"
     },
-    "landing.additional-features.scale.independent": {
-        "message": "Нет привязки к браузерам, платформе или CI"
+    "landing.selectivity.next": {
+        "message": "Следующий запуск"
     },
-    "landing.core-features.browsers.versions": {
-        "message": "Нет привязки к версиям браузеров"
+    "landing.selectivity.run": {
+        "message": "Запуск"
+    },
+    "landing.selectivity.skip": {
+        "message": "Пропуск"
+    },
+    "landing.workers.single": {
+        "message": "Один воркер одновременно управляет всеми шестью сессиями браузеров"
+    },
+    "landing.workers.multiple": {
+        "message": "Три воркера, каждый из которых одновременно управляет двумя сессиями браузеров"
+    },
+    "landing.workers.suite": {
+        "message": "Тесты"
+    },
+    "landing.workers.processes": {
+        "message": "Воркеры"
+    },
+    "landing.workers.sessions": {
+        "message": "Сессии браузеров"
+    },
+    "landing.workers.worker": {
+        "message": "Воркер {n}"
+    },
+    "landing.network.localAlt": {
+        "message": "Четыре браузера на локальной машине"
+    },
+    "landing.network.gridAlt": {
+        "message": "Пример удалённого грида с 12 сессиями каждого браузера: Chrome, Firefox, Edge и Safari"
+    },
+    "landing.network.devicesAlt": {
+        "message": "Chrome на Android и Safari на iOS"
+    },
+    "landing.diff.hint": {
+        "message": "Нажмите на изображение, чтобы обвести изменение"
+    },
+    "landing.diff.locate": {
+        "message": "Обвести изменённые пиксели"
     }
 }
