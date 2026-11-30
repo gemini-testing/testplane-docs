@@ -26,7 +26,7 @@ const scenes = [
     },
     {
         file: "suites",
-        click: { x: 192, y: 124 },
+        click: { x: 184, y: 124 },
         icon: LayoutList,
         name: translate({ id: "landing.studio.suites", message: "Test runs" }),
         caption: translate({
@@ -36,7 +36,7 @@ const scenes = [
     },
     {
         file: "replay",
-        click: { x: 862, y: 528 },
+        click: { x: 845, y: 528 },
         icon: Filmstrip,
         name: translate({ id: "landing.studio.replay", message: "Time travel" }),
         caption: translate({

@@ -41,31 +41,40 @@ const environments = [
     },
 ];
 
-const anchors = [
-    [130, 60],
-    [454, 66],
-    [107, 185],
-    [472, 196],
-];
-const paths = [
-    "M262 116Q222 61 130 60",
-    "M314 118Q360 64 454 66",
-    "M259 151Q213 184 107 185",
-    "M315 151Q388 202 472 196",
-];
+// These hand-placed Bézier curves run from the tilted orbit’s hub to each label center.
+const orbitNodes = [
+    { x: 130, y: 60, curve: "M262 116Q222 61" },
+    { x: 454, y: 66, curve: "M314 118Q360 64" },
+    { x: 107, y: 185, curve: "M259 151Q213 184" },
+    { x: 472, y: 196, curve: "M315 151Q388 202" },
+].map(({ x, y, curve }) => ({ x, y, route: `${curve} ${x} ${y}` }));
 
-const pools = [
-    [115, 62],
-    [465, 62],
-    [115, 178],
-    [465, 178],
-];
-const gridRoutes = [
-    "M249 132H220Q212 132 212 124V70Q212 62 204 62H185",
-    "M325 132H360Q368 132 368 124V70Q368 62 376 62H391",
-    "M249 132H220Q212 132 212 140V170Q212 178 204 178H185",
-    "M325 132H360Q368 132 368 140V170Q368 178 376 178H391",
-];
+const poolColumns = [115, 465];
+const poolRows = [62, 178];
+const poolWidth = 154;
+const hubRadius = 39;
+const gridHub = {
+    x: (poolColumns[0] + poolColumns[1]) / 2,
+    y: (poolRows[0] + poolRows[1]) / 2,
+};
+
+// Each rounded connector turns halfway between the hub rim and the facing edge of its pool.
+const gridNodes = poolRows.flatMap(y =>
+    poolColumns.map(x => {
+        const side = Math.sign(x - gridHub.x);
+        const row = Math.sign(y - gridHub.y);
+        const start = gridHub.x + side * hubRadius;
+        const end = x - (side * poolWidth) / 2;
+        const turn = (start + end) / 2;
+        const radius = 8;
+        const route = [
+            `M${start} ${gridHub.y} H${turn - side * radius}`,
+            `Q${turn} ${gridHub.y} ${turn} ${gridHub.y + row * radius} V${y - row * radius}`,
+            `Q${turn} ${y} ${turn + side * radius} ${y} H${end}`,
+        ].join(" ");
+        return { x, y, route };
+    }),
+);
 const poolSize = 12;
 
 function BrowserLabel({ name, x, y = 0 }: { name: string; x: number; y?: number }) {
@@ -81,8 +90,14 @@ function BrowserLabel({ name, x, y = 0 }: { name: string; x: number; y?: number 
 
 function GridPool({ name }: { name: string }) {
     return (
-        <g transform="translate(-77 -37)">
-            <rect width="154" height="74" rx="8" fill="var(--card)" stroke="var(--line-strong)" />
+        <g transform={`translate(${-poolWidth / 2} -37)`}>
+            <rect
+                width={poolWidth}
+                height="74"
+                rx="8"
+                fill="var(--card)"
+                stroke="var(--line-strong)"
+            />
             <BrowserLabel name={name} x={13} y={15} />
             <text
                 x="142"
@@ -120,6 +135,7 @@ export function BrowserNetwork() {
     );
     const { targets, connection, kind, description, icon: Icon } = environments[selected];
     const grid = kind === "grid";
+    const hub = grid ? gridHub : { x: 287, y: 132 };
     return (
         <section className={styles.networkSection}>
             <div className={styles.networkWrap}>
@@ -187,7 +203,7 @@ export function BrowserNetwork() {
                             <g
                                 fill="none"
                                 stroke="var(--line-strong)"
-                                transform="translate(287 132) rotate(-20)"
+                                transform={`translate(${hub.x} ${hub.y}) rotate(-20)`}
                                 strokeWidth=".8"
                             >
                                 <circle r="83" strokeDasharray="2 6" />
@@ -198,8 +214,7 @@ export function BrowserNetwork() {
                         <g key={selected} className={styles.routeGroup}>
                             {targets.map((name, i) => {
                                 const node = kind === "devices" ? i * 3 : i;
-                                const [x, y] = grid ? pools[i] : anchors[node];
-                                const route = grid ? gridRoutes[i] : paths[node];
+                                const { x, y, route } = grid ? gridNodes[i] : orbitNodes[node];
                                 const width = kind === "devices" ? 144 : 94;
                                 return (
                                     <g key={name}>
@@ -241,19 +256,18 @@ export function BrowserNetwork() {
                                     </g>
                                 );
                             })}
-                        </g>
-                        <g transform="translate(287 132)">
-                            <circle r="39" fill="var(--wash)" stroke="var(--route)" />
-                            <circle r="31" fill="var(--ink)" />
-                            <Icon
-                                key={selected}
-                                x="-15"
-                                y="-15"
-                                width="30"
-                                height="30"
-                                color="var(--card)"
-                                className={styles.nodeIcon}
-                            />
+                            <g transform={`translate(${hub.x} ${hub.y})`}>
+                                <circle r={hubRadius} fill="var(--wash)" stroke="var(--route)" />
+                                <circle r="31" fill="var(--ink)" />
+                                <Icon
+                                    x="-15"
+                                    y="-15"
+                                    width="30"
+                                    height="30"
+                                    color="var(--card)"
+                                    className={styles.nodeIcon}
+                                />
+                            </g>
                         </g>
                     </svg>
                     <div className={styles.networkConfig}>

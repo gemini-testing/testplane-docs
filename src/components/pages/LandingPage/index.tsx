@@ -16,6 +16,7 @@ import styles from "./landing.module.scss";
 
 const installCommand = "npm init testplane@latest";
 
+// Fixed strides (613, 79) and quadratic terms (17, 5) give each axis uneven, repeatable spacing.
 const horizonStars = Array.from({ length: 66 }, (_, i) => ({
     x: (83 + 613 * i + 17 * i * i) % 1201,
     y: (19 + 79 * i + 5 * i * i) % 287,
