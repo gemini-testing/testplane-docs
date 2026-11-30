@@ -6,11 +6,10 @@ import Admonition from "@theme/Admonition";
 
 ## Overview
 
-Time Travel is a new Testplane UI tool that allows you to observe test execution in real-time, as well as record and replay the test's progress.
+Time Travel lets you watch a test run live and investigate a recorded attempt afterwards.
 
--   Time Travel records snapshots of the DOM tree, not screenshots or videos, but the actual DOM structure
--   The average snapshot size is about 200KB thanks to compression and an incremental recording algorithm
--   The entire functionality is available both within the GUI and in a static report generated from any CI
+-   Replay the DOM and inspect the page at each recorded test step in the GUI or a static CI report.
+-   Optionally capture network requests, responses and their bodies alongside the DOM.
 
 ## Getting Started
 
@@ -60,9 +59,75 @@ If for some reason this doesn't work for you, it can be disabled in the settings
 
 ![](/img/docs/guides/time-travel-ui-settings.png)
 
+## Debug network requests
+
 <Admonition type="info">
-    We are actively developing Time Travel, and more functionality will be available in the near
-    future, such as network request debugging and full-screen mode.
+    Recorded network requests can currently be inspected only through the CLI. Support in Testplane
+    UI is planned for a future release.
 </Admonition>
 
+Network recording requires Chromium, Testplane 9.6.0+ and the `html-reporter` plugin 12.0.0+. Add `network: true` to your Time Travel mode:
+
+```typescript
+export = {
+    timeTravel: { mode: "last-failed-run", network: true },
+};
+```
+
+### Sensitive data
+
+-   Reports and live CLI sessions mask sensitive headers such as `Authorization`, `Cookie` and `X-API-Key`, leaving the first five characters visible. To customize masking in reports, see [`secretConfigFilter`](../html-reporter/html-reporter-setup.mdx#secretconfigfilter).
+-   URLs, including query parameters, and request and response bodies are stored unmasked.
+
+### Inspect a recording
+
+These commands require [Testplane CLI][testplane-cli] 0.3.0 or later. Use the request ID returned by `network-list` (`1` below).
+
+```shell
+# List HTTP 4xx/5xx responses and network failures
+npx @testplane/cli network-list --snapshot-file ./snapshot.zip --errors
+# Show request and response headers, status and timings
+npx @testplane/cli network-inspect 1 --snapshot-file ./snapshot.zip
+# Read the response body
+npx @testplane/cli network-body 1 --snapshot-file ./snapshot.zip
+```
+
+<details>
+<summary>Example output of `network-inspect 1`</summary>
+
+```text
+POST https://example.com/api/orders
+Resource type: fetch
+Duration: 42.50 ms
+
+Request headers:
+content-type: application/json
+Body: captured. Run `network-body 1 --request` with the same source options to read it.
+
+Response: 422 Unprocessable Content
+content-type: application/json
+Body: captured. Run `network-body 1` with the same source options to read it.
+```
+
+</details>
+
+For a report, replace `--snapshot-file ./snapshot.zip` with `--report ./html-report --name "Checkout submits an order" --browser chrome --attempt 0`. Use `network-body --request` for the request body or `--output <path>` to save binary data.
+
+<Admonition type="info">
+    In a live Chromium CLI session, omit the report options. Run `network-list --errors`, then pass
+    a request ID to `network-inspect` or `network-body`.
+</Admonition>
+
+## How much disk space does a recording use?
+
+HTML Reporter writes one compressed ZIP per saved attempt under `html-report/snapshots/`. Here are practical measurements:
+
+| Recorded traffic                              | Requests        | Unique bodies   | ZIP size                |
+| --------------------------------------------- | --------------- | --------------- | ----------------------- |
+| Three small tests with text or JSON responses | 3–5 per attempt | 1–3 per attempt | 3.3–7.0 KiB per attempt |
+| One page with scripts, images and fonts       | 83              | 70              | 1.68 MiB                |
+
+In the larger recording, compressed bodies accounted for 1.55 MiB and DOM events for 84 KiB. Identical bodies are stored once per ZIP.
+
 [config-reference]: ../../reference/config/browsers#time_travel
+[testplane-cli]: ../ai/toolkit/testplane-cli.mdx

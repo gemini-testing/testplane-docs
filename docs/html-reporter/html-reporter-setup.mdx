@@ -24,6 +24,7 @@ import Version from "../_partials/specs/version.mdx";
 <tr><td>[enabled](#enabled)</td><td>`boolean`</td><td>`true`</td><td>Enable / disable the plugin.</td></tr>
 <tr><td>[path](#path)</td><td>`string`</td><td>`"testplane-report"`</td><td>The path to the folder for saving html-report files.</td></tr>
 <tr><td>[saveErrorDetails](#saveerrordetails)</td><td>`boolean`</td><td>`false`</td><td>Save / do not save error details in json files.</td></tr>
+<tr><td>[secretConfigFilter](#secretconfigfilter)</td><td>`function`</td><td>`null`</td><td>Customize masking of configuration values and network headers in the report.</td></tr>
 <tr><td>[uiMode](#uimode)</td><td>`string`</td><td>`null`</td><td>Default UI mode: "old" for classic interface, "new" for modern interface.</td></tr>
 <tr><td>[defaultView](#defaultview)</td><td>`string`</td><td>`"all"`</td><td>The test filtering mode when displayed, which will be set by default.</td></tr>
 <tr><td>[diffMode](#diffmode)</td><td>`string`</td><td>`"3-up"`</td><td>The mode of viewing diffs, which will be set by default.</td></tr>
@@ -70,6 +71,16 @@ err.details = {
 };
 
 throw err;
+```
+
+### secretConfigFilter
+
+The reporter calls `secretConfigFilter(value, path)` for string values in the saved configuration and for request and response headers. Header paths use the form `network-request.header.<name>`. Return a string to replace the value, `true` to mask it, `false` to keep it, or `undefined` to use the built-in rules.
+
+```js
+function secretConfigFilter(_value, path) {
+    if (path.toLowerCase() === "network-request.header.x-account-id") return "[redacted]";
+}
 ```
 
 ### uiMode

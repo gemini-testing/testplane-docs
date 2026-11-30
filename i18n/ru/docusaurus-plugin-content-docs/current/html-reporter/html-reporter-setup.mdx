@@ -22,6 +22,7 @@ import Version from "../_partials/specs/version.mdx";
 <tr><td>[enabled](#enabled)</td><td>`boolean`</td><td>`true`</td><td>Включить / отключить плагин.</td></tr>
 <tr><td>[path](#path)</td><td>`string`</td><td>`"testplane-report"`</td><td>Путь к папке для сохранения файлов html-отчета.</td></tr>
 <tr><td>[saveErrorDetails](#saveerrordetails)</td><td>`boolean`</td><td>`false`</td><td>Сохранять / не сохранять подробности ошибок в json-файлах.</td></tr>
+<tr><td>[secretConfigFilter](#secretconfigfilter)</td><td>`function`</td><td>`null`</td><td>Настраивает маскирование значений конфигурации и сетевых заголовков в отчёте.</td></tr>
 <tr><td>[uiMode](#uimode)</td><td>`string`</td><td>`null`</td><td>Режим интерфейса по умолчанию: "old" для классического интерфейса, "new" для современного интерфейса.</td></tr>
 <tr><td>[defaultView](#defaultview)</td><td>`string`</td><td>`"all"`</td><td>Режим фильтрации тестов при отображении, который будет установлен по умолчанию.</td></tr>
 <tr><td>[diffMode](#diffmode)</td><td>`string`</td><td>`"3-up"`</td><td>Режим просмотра диффов, который будет установлен по умолчанию.</td></tr>
@@ -68,6 +69,16 @@ err.details = {
 };
 
 throw err;
+```
+
+### secretConfigFilter
+
+Для строковых значений в сохранённой конфигурации и заголовков запросов и ответов плагин вызывает `secretConfigFilter(value, path)`. Для заголовков путь имеет вид `network-request.header.<имя>`. Верните строку для замены значения, `true` для маскирования, `false` для сохранения исходного значения или `undefined`, чтобы применить стандартные правила.
+
+```js
+function secretConfigFilter(_value, path) {
+    if (path.toLowerCase() === "network-request.header.x-account-id") return "[redacted]";
+}
 ```
 
 ### uiMode
