@@ -214,7 +214,9 @@ export default {
 
 ### browserWSEndpoint {/* #browser_ws_endpoint */}
 
-Эндпойнт websocket-соединения для подключения к браузеру через [Chrome DevTools Protocol (CDP)][how-to-use-cdp]. Например, вы указываете `browserWSEndpoint: "ws://YOUR_HOST/devtools"`, к которому в конце будет добавлен идентификатор сеанса браузера: `ws://YOUR_HOST/devtools/12345`, где `12345` — это идентификатор сеанса.
+Базовый URL WebSocket для подключения к сеансу WebDriver через [Chrome DevTools Protocol (CDP)][how-to-use-cdp]. Testplane добавляет к URL идентификатор сеанса WebDriver. Например, при настройке `browserWSEndpoint: "ws://YOUR_HOST/devtools"` и идентификаторе сеанса `12345` Testplane подключается к `ws://YOUR_HOST/devtools/12345`.
+
+Если Selenium Grid передаёт полный URL в параметре `se:cdp`, оставьте эту настройку пустой, чтобы Testplane использовал URL без изменений. Для отдельного браузера с собственным полным URL WebSocket используйте CDP-клиент, который принимает этот URL целиком. В [руководстве Cloudbrowser](https://cloudbrowser.tv/docs/connections) показано, как напрямую подключиться к такому браузеру с помощью Puppeteer.
 
 Значение по умолчанию: `null`. Означает, что Testplane попытается самостоятельно определить эндпойнт для веб-сокета.
 
