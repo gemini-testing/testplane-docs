@@ -216,7 +216,9 @@ Default: `http://localhost`.
 
 ### browserWSEndpoint {/* #browser_ws_endpoint */}
 
-Websocket endpoint for connecting to the browser via [Chrome DevTools Protocol (CDP)][how-to-use-cdp]. For example, you specify `browserWSEndpoint: "ws://YOUR_HOST/devtools"`, to which the browser session identifier will be added at the end: `ws://YOUR_HOST/devtools/12345`, where `12345` is the session identifier.
+Base WebSocket URL for reaching the [Chrome DevTools Protocol (CDP)][how-to-use-cdp] endpoint of a WebDriver session. Testplane appends the WebDriver session ID. For example, with `browserWSEndpoint: "ws://YOUR_HOST/devtools"` and session ID `12345`, Testplane connects to `ws://YOUR_HOST/devtools/12345`.
+
+If your grid provides the complete URL in its `se:cdp` capability, leave this setting unset so Testplane can use that URL directly. For a standalone browser with its own complete WebSocket URL, use a CDP client that accepts the URL as issued. The [Cloudbrowser connection guide](https://cloudbrowser.tv/docs/connections) shows this direct attachment workflow with Puppeteer.
 
 Default value: `null`. It means that Testplane will try to determine the websocket endpoint automatically.
 
