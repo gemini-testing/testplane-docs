@@ -3,7 +3,7 @@ import BrowsersBasicFormat from "@site/docs/reference/config/_partials/examples/
 import BrowsersExample from "@site/docs/reference/config/_partials/examples/_browsers-example.mdx";
 import DesiredCapabilitiesExample from "@site/docs/reference/config/_partials/examples/_browsers-desired-capabilities.mdx";
 import SessionEnvFlags from "@site/docs/reference/config/_partials/examples/_browsers-session-env-flags.mdx";
-import AssertViewOptions from "@site/docs/_partials/specs/assert-view-options.mdx";
+import AssertViewOptions from "../../_partials/specs/assert-view-options.mdx";
 import Version from "@site/docs/_partials/specs/version.mdx";
 
 # browsers
@@ -873,7 +873,8 @@ const defaultAssertViewOpts = {
     captureElementFromTop: true,
     allowViewportOverflow: false,
     disableAnimation: true,
-    ignoreDiffPixelCount: 0,
+    ignoreDiffPixelCount: 4,
+    useMlDiffModel: true,
 };
 ```
 

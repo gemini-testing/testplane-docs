@@ -74,9 +74,21 @@
             <td>ignoreDiffPixelCount</td>
             <td><code>number | \`$\{number\}%\`</code></td>
             <td>
-                Percentage of pixels to ignore in the diff. Useful for ignoring very small diffs.
+                Maximum number or percentage of differing pixels that can pass before the ML check.
 
-                Default is `0`. Available starting from version `8.2.0`.
+                Defaults to `4` pixels. Available since `8.2.0`.
+            </td>
+        </tr>
+        <tr>
+            <td>useMlDiffModel</td>
+            <td>`boolean | string`</td>
+            <td>
+                Since `9.9.0`, Testplane checks remaining screenshot differences locally with an ML model.
+                If the model classifies them as rendering noise, the check passes and the reference stays unchanged.
+
+                The default, `true`, selects the latest `default` model bundled with the installed Testplane
+                package, just like `"default@latest"`. Use `"default@1"` to pin the version.
+                Set `false` to skip ML. Vertical alignment still runs.
             </td>
         </tr>
         <tr>

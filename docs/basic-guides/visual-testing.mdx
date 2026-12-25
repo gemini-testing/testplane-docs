@@ -19,6 +19,8 @@ The following settings are taken into account during comparison:
 -   comparison accuracy settings (acceptable deviations) are considered;
 -   anti-aliasing (the most common diffs in screenshots) accuracy settings for fonts are considered.
 
+Starting with Testplane 9.9.0, `assertView` uses a local ML model by default to filter out text and image rendering noise. When the model accepts a diff, the reference stays unchanged. Our [blog post on visual testing](/blog/ml-assert-view/) shows examples and explains how to configure [`useMlDiffModel`](../reference/config/browsers.mdx#assert_view_opts).
+
 ### Usage {/* #usage */}
 
 ```typescript

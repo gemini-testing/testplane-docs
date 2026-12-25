@@ -1,0 +1,207 @@
+---
+title: ML-enhanced Visual Testing
+slug: ml-assert-view
+hide_table_of_contents: false
+date: 2026-12-21T09:00:00+03:00
+description: See how Testplane 9.9.0 handles fractional pixels, text and image rendering noise, and thousands of screenshot diffs after a browser upgrade.
+---
+
+import { BlogScreenshot, ScreenshotComparison } from "@site/src/components/BlogScreenshot";
+
+Today, we reveal our custom-built ML model that intelligently suppresses noisy diffs in visual tests, while still being sensitive to even the tiniest malicious changes.
+
+<iframe
+    title="ML-enhanced visual checks in Testplane"
+    src="https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/cover/index.html?lang=en"
+    style={{
+        display: "block",
+        width: "100%",
+        aspectRatio: "16 / 9",
+        border: 0,
+        marginBottom: "1.25rem",
+    }}
+/>
+
+{/* truncate */}
+
+For years, pixel-by-pixel screenshot comparisons have had a frustrating habit of failing when the browser draws a letter or a photo slightly differently. A browser upgrade can leave developers with thousands of screenshots to review. That can take hours, sometimes days. Even with coding agents it’s expensive.
+
+We trained and tested a model on millions of real screenshots to help with those diffs. It’s small enough to ship with Testplane. When the usual comparison still finds differences, the model looks at the two screenshots and decides whether they show a real change.
+
+We’ve enabled it by default in Testplane 9.9.0. Let’s look at the failures we wanted to fix, the changes we still want to catch and a few cases that can fool the model.
+
+## Fractional pixel positions
+
+Ever seen a diff that looks as if the entire screenshot moved by one pixel? An element’s vertical position can fall between pixels. Add another block above it and the browser may round its top and bottom edges differently. Take a look at this payment form. You can open any screenshot at full size.
+
+<ScreenshotComparison src="ml-assert-view/drift" alt="Payment form" />
+
+If the heights differ by up to one CSS pixel, Testplane looks for the best vertical alignment within that difference. On a screen with a device pixel ratio (DPR) of 2, that can mean two physical pixels. For equal-sized screenshots, it can also try a one-pixel shift. Often, `looks-same` accepts the aligned images before the model even runs.
+
+## Text and image rendering
+
+How many pixels would you expect to change on this page of the React docs if nobody edited the text? When we took the second screenshot in a newer browser, `looks-same` found 1,562. Look at the pink around “Quick Start” and “Installation”.
+
+<ScreenshotComparison src="ml-assert-view/react" alt="React documentation" />
+
+Now look at the night sky over the observatory on NOIRLab’s website. The browser drew the same photo a little differently. Across the image and the surrounding text, the comparison found 11,317 differing pixels.
+
+<ScreenshotComparison src="ml-assert-view/noirlab" alt="NOIRLab observatory photo" />
+
+The model accepted both. You can [open the comparisons at full size](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=article,clean,ml).
+
+Suppressing diffs like these was one of our main goals. We measured how often the model did that on a controlled set of rendering changes.
+
+| Source of noise   | Reached ML | Accepted by ML | Left to review |
+| :---------------- | ---------: | -------------: | -------------: |
+| Text antialiasing |         92 |             92 |              0 |
+| Photo rendering   |         94 |             94 |              0 |
+| **Total**         |    **186** |        **186** |          **0** |
+
+Those cases isolate rendering noise. On a separate set of websites the model hadn’t seen during training, it accepted **908 of 996** diffs that reviewers classified as noise (**91.2%**).
+
+## Browser upgrades
+
+A large project recently upgraded Chrome from 123 to 149. Nearly 6,000 screenshots needed review. To get a feel for that work, here’s a similar example from the Jest blog, captured in Chrome 131 and 149.
+
+<ScreenshotComparison src="ml-assert-view/jest" alt="Jest blog" />
+
+We replayed the large project’s upgrade with the new defaults. Of 5,976 diffs, 17 passed before ML and the model accepted another 5,714. That’s **5,731 checks that would have passed (95.9%)** without updating a single reference. Only **245** would have needed review, including 102 pairs with incompatible dimensions.
+
+[Explore browser upgrades on public websites](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=clean,checked). These examples compare Chrome 131 or 145 with 149. Even without edits to the page, a browser upgrade can change the layout enough to warrant a closer look.
+
+## Performance
+
+We measured comparison time on a MacBook Pro with an M3 Pro chip. The PNGs were already in memory, so the timings exclude file I/O.
+
+_Each time is the median in milliseconds across the pairs in that row. We measured total time per comparison, so the medians of the two stages may add up to a different number._
+
+| Screenshot               |     Pairs | looks-same |       ML |    Total |
+| :----------------------- | --------: | ---------: | -------: | -------: |
+| Photo, 218 × 158         |     1,007 |        2.6 |      4.1 |      7.2 |
+| Page section, 536 × 363  |       786 |       10.2 |     16.7 |     26.8 |
+| Phone screen, 640 × 1136 |        35 |       40.5 |     70.7 |    115.3 |
+| Desktop page, 1280 × 937 |        30 |       67.9 |    109.3 |    175.5 |
+| Full HD, 1920 × 1080     |        10 |       95.4 |    149.4 |    256.5 |
+| **Full sample**          | **6,078** |    **9.3** | **14.5** | **24.1** |
+
+We tried more complex computer vision models too. A small set of feature extractors and decision trees gave us the speed we needed and worked well across different kinds of pages.
+
+## Limitations and examples
+
+### Keep the capture environment consistent
+
+We experimented with comparing screenshots taken on macOS and Linux. Sometimes the same page looks so different that even a human reviewer can’t confidently tell whether something broke. For now, capture the reference and the actual screenshot in the same environment.
+
+### What gets through?
+
+How often does the default check accept noise, and how often does it catch a change we introduced? The table covers the full benchmark, including examples used during development. The links show matching examples from the [public gallery of 785 comparisons across 135 websites](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en). Its counts cover only that selection.
+
+| Scenario                                                                                                                              |                  Result |      Rate |
+| :------------------------------------------------------------------------------------------------------------------------------------ | ----------------------: | --------: |
+| Text rendering noise                                                                                                                  |       92 of 92 accepted |  **100%** |
+| Photo rendering noise                                                                                                                 |       94 of 94 accepted |  **100%** |
+| Chrome upgrade on one project                                                                                                         | 5,731 of 5,976 accepted | **95.9%** |
+| [One digit changed](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=digit)       |       752 of 756 caught | **99.5%** |
+| [One letter changed](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=letter)     |       759 of 760 caught | **99.9%** |
+| [An icon disappeared](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=icon-loss) |       609 of 623 caught | **97.8%** |
+| A photo was replaced                                                                                                                  |         88 of 88 caught |  **100%** |
+| [A color changed](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=color)         |       383 of 416 caught | **92.1%** |
+| A corner radius changed                                                                                                               |       276 of 316 caught | **87.3%** |
+| `i` became `l` in small text                                                                                                          |         30 of 30 caught |  **100%** |
+
+How much can you change the shadow of a card before the model notices? Open the [interactive grid](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/grid/index.html?lang=en) and pick a cell to compare it with the reference. Each row changes one property. The outline marks the first variant the model flagged.
+
+### Changes the model can miss
+
+We reviewed about 9,000 screenshot pairs from real projects and found no confirmed case of the model overlooking a significant change. Deliberately editing small details on unfamiliar websites told us more. The model missed **12 of 1,120 edits (1.1%)** that reached it in that experiment, including nine single-letter changes, two digit substitutions and a missing hyphen.
+
+Here’s one of them. On the Hugo website, we changed the last letter of “Search” from `h` to `n`. The browser also rendered the page differently. The search box now says “Searcn docs”, and the test still passed.
+
+<ScreenshotComparison src="ml-assert-view/hugo" alt="Hugo search field" />
+
+Now look at the top left of Angular Playground. We removed the Angular logo. Only 41 pixels showed up in the diff, mixed in with rendering noise. The model caught it.
+
+<ScreenshotComparison src="ml-assert-view/angular" alt="Angular Playground logo" />
+
+[Browse edits the model missed](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=miss,ml). The two filters matter here. Some [tiny changes pass before ML](https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/eval-report/index.html?lang=en#tags=miss,early) because `looks-same` finds no difference or the diff falls within the default allowance of four pixels.
+
+## HTML Reporter integration
+
+HTML Reporter marks each diff the model accepted with **Accepted by ML**. You can still open the comparison and inspect all three images.
+
+<BlogScreenshot
+    src="ml-assert-view/accepted.webp"
+    alt="Two assertView steps marked Accepted by ML and the photo comparison"
+/>
+
+When the model accepts a diff, the check passes and **the reference stays unchanged**. If you want to update it, use **Accept** in the report’s GUI.
+
+When the check fails, the outlines help you find the change that matters. Here the number of shots on target changed from 4 to 9. There’s also some pink around the text, but the boxes point straight to the digit.
+
+<BlogScreenshot
+    src="ml-assert-view/diff.png"
+    alt="The Expected, Actual and Diff panels highlight the change from 4 to 9"
+/>
+
+To update all the references for ML-accepted diffs in one go, open the three-dot menu in the test tree and choose **Accept all ML-suppressed diffs**.
+
+<details>
+<summary>Show the bulk action</summary>
+
+<BlogScreenshot
+    src="ml-assert-view/accept.png"
+    alt="The More tree actions menu offers to accept four ML-suppressed diffs"
+/>
+
+</details>
+
+To find tests where the model accepted at least one diff, choose **Group by → Meta → acceptedByML** and open the `true` group.
+
+<details>
+<summary>Show the grouping menu</summary>
+
+<BlogScreenshot src="ml-assert-view/group.webp" alt="The acceptedByML field selected under Meta" />
+
+</details>
+
+## Try it out
+
+Install `testplane@9.9.0` and, for the report integration, `html-reporter@12.2.0`. ML is on by default.
+
+To disable ML for a single check, set [`useMlDiffModel`](/docs/reference/config/browsers/#assert_view_opts) to `false`.
+
+```js
+await browser.assertView("product-card", ".ProductCard", {
+    useMlDiffModel: false,
+});
+```
+
+To disable it across your project, set the same option in your Testplane config.
+
+```js
+module.exports = {
+    assertViewOpts: {
+        useMlDiffModel: false,
+    },
+};
+```
+
+Vertical alignment still runs with ML disabled. To remove the default four-pixel allowance as well, set `ignoreDiffPixelCount` to `0`.
+
+The default, `true`, selects the latest `default` model bundled with your installed version of Testplane. We may update that model in a minor or patch release. To pin the version, use `"default@1"` in place of `true`. That’s the model shipped in 9.9.0. You can check the available versions in [models.json](https://github.com/gemini-testing/testplane/blob/master/src/ml-diff/models.json).
+
+## How the model works
+
+The model checks for changes to corners, character strokes and small shapes such as minus signs. It then compares patches at different scales and collects 1,024 features for the pair, including color differences and shifts in letter outlines.
+
+Each of 1,124 decision trees checks a few of those features and contributes a score. If the total, including the starting score, falls below the threshold, the model treats the diff as rendering noise.
+
+<iframe
+    title="Step through the model’s decisions for a photo and a ticket"
+    src="https://storage.yandexcloud.net/testplane.io/demos/ml-assertview/overview/index.html?lang=en"
+    loading="lazy"
+    style={{ display: "block", width: "100%", height: 560, border: 0 }}
+/>
+
+Thanks for reading! Try the model on your next browser upgrade or in your everyday tests. If you find a diff it gets wrong, [let us know on GitHub](https://github.com/gemini-testing/testplane/issues).
